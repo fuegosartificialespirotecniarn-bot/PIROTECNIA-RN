@@ -1,6 +1,7 @@
 const $ = s => document.querySelector(s);
 const money = n => "$" + Math.round(n).toLocaleString("es-AR");
-const CATS = window.CATEGORIES, BULK = window.BULK_MIN;
+const CATS = window.CATEGORIES, BULK = window.BULK_MIN, WH = window.WHOLESALE;
+const isWH = p => p.category === WH.category;
 const waLink = t => `https://wa.me/${window.WA_NUMBER}` + (t ? `?text=${encodeURIComponent(t)}` : "");
 document.querySelectorAll("[data-wa]").forEach(a => a.href = waLink("Hola! Quiero hacer una consulta."));
 
@@ -36,7 +37,7 @@ function renderCats() {
   const list = CATS.filter(n);
   $("#total").textContent = products.length + " productos";
   $("#cats").innerHTML = `<button class="${cat ? "" : "on"}" data-c="">Todas<small>${products.length}</small></button>` +
-    list.map(c => `<button class="${cat === c ? "on" : ""}" data-c="${c}">${c}<small>${n(c)}</small></button>`).join("");
+    list.map(c => `<button class="${cat === c ? "on" : ""}${c === WH.category ? " wh" : ""}" data-c="${c}">${c}<small>${n(c)}</small></button>`).join("");
 }
 
 function card(p) {
@@ -53,8 +54,10 @@ function renderList() {
   const t = term.toLowerCase();
   const shown = products.filter(p => (!cat || p.category === cat) && p.name.toLowerCase().includes(t));
   const cats = CATS.filter(c => shown.some(p => p.category === c));
-  $("#list").innerHTML = cats.length ? cats.map(c =>
-    `<section class="sec"><h2>${c}</h2><div class="grid">${shown.filter(p => p.category === c).map(card).join("")}</div></section>`).join("")
+  $("#list").innerHTML = cats.length ? cats.map(c => {
+    const w = c === WH.category;
+    return `<section class="sec ${w ? "wh" : ""}"><h2>${c}</h2>${w ? `<p class="whnote">Compra mínima ${money(WH.min)} · precios por mayor</p>` : ""}<div class="grid">${shown.filter(p => p.category === c).map(card).join("")}</div></section>`;
+  }).join("")
     : `<p class="empty">No encontramos productos. Probá con otra búsqueda o categoría.</p>`;
 }
 
@@ -83,18 +86,20 @@ $("#lbShade").onclick = () => $("#lbShade").hidden = true;
 const save = () => localStorage.setItem("rn-cart", JSON.stringify(cart));
 function lines(src = cart) {
   const rows = Object.entries(src).map(([id, qty]) => ({ p: products.find(x => x.id === id), qty })).filter(r => r.p);
-  const units = rows.reduce((a, r) => a + r.qty, 0), bulk = units >= BULK;
-  rows.forEach(r => { r.unit = bulk && r.p.bulkPrice ? r.p.bulkPrice : r.p.price; r.sub = r.unit * r.qty; });
-  return { rows, units, bulk, total: rows.reduce((a, r) => a + r.sub, 0) };
+  const units = rows.filter(r => !isWH(r.p)).reduce((a, r) => a + r.qty, 0), bulk = units >= BULK;
+  rows.forEach(r => { r.unit = bulk && !isWH(r.p) && r.p.bulkPrice ? r.p.bulkPrice : r.p.price; r.sub = r.unit * r.qty; });
+  const whTotal = rows.filter(r => isWH(r.p)).reduce((a, r) => a + r.sub, 0);
+  return { rows, units, bulk, whTotal, total: rows.reduce((a, r) => a + r.sub, 0) };
 }
 function renderCart() {
-  const { rows, units, bulk, total } = lines();
-  $("#count").textContent = units; $("#sum").textContent = money(total);
-  $("#bulkNote").textContent = units && !bulk ? `Sumá ${BULK - units} producto(s) más y se aplica el precio por cantidad.` : bulk ? "Precio por cantidad aplicado." : "";
+  const { rows, units, bulk, whTotal, total } = lines();
+  $("#count").textContent = rows.reduce((a, r) => a + r.qty, 0); $("#sum").textContent = money(total);
+  $("#bulkNote").textContent = whTotal && whTotal < WH.min ? `Mayorista: te faltan ${money(WH.min - whTotal)} para el mínimo de ${money(WH.min)}.`
+    : units && !bulk ? `Sumá ${BULK - units} producto(s) más y se aplica el precio por cantidad.` : bulk ? "Precio por cantidad aplicado." : "";
   $("#items").innerHTML = rows.length ? rows.map(({ p, qty, unit, sub }) => `<div class="it"><b>${p.name}</b><span class="sub">${money(sub)}</span>
     <small>${money(unit)} c/u</small><div class="qty"><button data-cm="${p.id}">−</button><span>${qty}</span><button data-cp="${p.id}">+</button></div></div>`).join("")
     : `<p class="empty">Todavía no agregaste productos.</p>`;
-  $("#send").disabled = !rows.length;
+  $("#send").disabled = !rows.length || (whTotal > 0 && whTotal < WH.min);
 }
 $("#items").onclick = e => {
   const id = e.target.dataset.cp || e.target.dataset.cm; if (!id) return;
@@ -109,9 +114,10 @@ $("#send").onclick = () => finish(cart);
 
 // Arma el mensaje, abre WhatsApp y descuenta el stock de lo comprado.
 function finish(src) {
-  const { rows, bulk, total } = lines(src);
+  const { rows, bulk, whTotal, total } = lines(src);
   if (!rows.length) return;
-  const msg = `Hola! Quiero hacer este pedido:\n\n` + rows.map(r => `• ${r.qty} x ${r.p.name} — ${money(r.sub)}`).join("\n") +
+  if (whTotal && whTotal < WH.min) return toast(`Compra mínima mayorista: ${money(WH.min)}. Te faltan ${money(WH.min - whTotal)}.`);
+  const msg = `Hola! Quiero hacer este pedido${whTotal ? " MAYORISTA" : ""}:\n\n` + rows.map(r => `• ${r.qty} x ${r.p.name} — ${money(r.sub)}`).join("\n") +
     `\n\n${bulk ? "(Precio por cantidad aplicado)\n" : ""}Total: ${money(total)}\n\n¿Me confirman stock y coordinamos entrega y pago?`;
   window.open(waLink(msg), "_blank"); // primero, para que el celular no lo bloquee
   if (src === cart) { cart = {}; save(); toggle(false); }
