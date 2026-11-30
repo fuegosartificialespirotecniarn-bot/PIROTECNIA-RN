@@ -14,7 +14,10 @@ window.FIREBASE_CONFIG = {
 window.ADMIN = { salt: "C7d2EQJH+I7B4dxGTHBITA==", hash: "K9BibEX6VPvdTyIB0/kkaQDgBdtjIyUgBjRNuMXCwpg=", iter: 210000 };
 
 // 4) Categorías (el orden es el que se muestra en la tienda).
-window.CATEGORIES = ["Combos", "Fuegos artificiales", "Infantiles", "Tortas", "Cañas", "Morteros", "Petardos", "Bengalas de humo"];
+window.CATEGORIES = ["Mayorista", "Combos", "Fuegos artificiales", "Infantiles", "Tortas", "Cañas", "Morteros", "Petardos", "Bengalas de humo"];
 
-// 5) Llevando esta cantidad de unidades o más, se aplica el precio mayorista de cada producto.
+// 5) Compra mayorista: nombre de la categoría y monto mínimo en pesos.
+window.WHOLESALE = { category: "Mayorista", min: 175000 };
+
+// 6) Llevando esta cantidad de unidades o más, se aplica el precio por cantidad de cada producto.
 window.BULK_MIN = 5;
