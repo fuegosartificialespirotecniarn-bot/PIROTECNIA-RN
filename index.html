@@ -1,108 +1,93 @@
 <!DOCTYPE html>
 <html lang="es-AR" data-theme="dark">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Admin · Pirotecnia RN</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pirotecnia RN · Tienda</title>
+<meta name="description" content="Pirotecnia RN: fuegos artificiales, tortas, cañas, morteros y más. Armá tu pedido y enviálo por WhatsApp.">
+<link rel="icon" href="img/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<style>
-.box{max-width:960px;margin:30px auto;padding:0 20px}
-form.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0 28px}
-label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
-input,select{padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--tx);font:inherit}
-.chk{display:flex;align-items:center;gap:10px;grid-column:1/-1;font-size:15px;color:var(--tx);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:11px}
-.chk input{width:18px;height:18px;padding:0;accent-color:var(--or)}
-.row{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.row img{width:48px;height:48px;object-fit:cover;border-radius:8px;background:#000}
-.row div{flex:1}.row small{color:var(--mut)}
-.row button{padding:8px 12px}
-.msg{color:var(--or2);min-height:22px}
-</style>
 </head>
 <body>
-<div class="box">
-  <h1>Admin · Pirotecnia RN</h1>
-  <div id="panel">
-    <p><a href="index.html">← Ver tienda</a> · <button class="link" id="out">Salir</button></p>
-    <form class="f" id="pf">
-      <label>Nombre<input id="name" required></label>
-      <label><span id="priceLbl">Precio</span><input id="price" type="number" min="0" required></label>
-      <label class="chk"><input type="checkbox" id="sale"> Producto en oferta (mostrar precio de antes tachado)</label>
-      <label id="oldWrap" hidden>Precio de antes (tachado)<input id="old" type="number" min="0"></label>
-      <label>Precio llevando 5 o más (opcional)<input id="bulk" type="number" min="0"></label>
-      <label>Stock<input id="stock" type="number" min="0" required></label>
-      <label>Categoría<select id="cat"></select></label>
-      <label>Foto<input id="img" type="file" accept="image/*"></label>
-      <label>Visible en la tienda<select id="act"><option value="1">Sí</option><option value="0">No</option></select></label>
-      <button class="btn solid" id="save">Guardar producto</button>
-      <button class="btn" type="button" id="cancel" hidden>Cancelar edición</button>
-    </form>
-    <p class="msg" id="msg"></p>
-    <div id="rows"></div>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" id="logo" href="#/catalogo"><img src="img/logo.jpg" alt="Logo Pirotecnia RN"><span><b>Pirotecnia RN</b><small>TIENDA</small></span></a>
+    <nav><a href="#/catalogo" data-nav="catalogo">Catálogo</a><a href="#/como-comprar" data-nav="como-comprar">Cómo comprar</a></nav>
+    <div class="actions">
+      <button class="icon" id="theme" aria-label="Cambiar tema">☀</button>
+      <button class="cartbtn" id="openCart">Tu pedido <span id="count">0</span></button>
+    </div>
   </div>
-</div>
+</header>
+
+<main>
+<section id="v-catalogo">
+  <div class="hero" style="--hero:url(img/hero.jpg)">
+    <div class="wrap">
+      <p class="lead">Elegí tus productos, armá el pedido y enviálo por WhatsApp. Te confirmamos el stock y coordinamos la entrega.</p>
+      <span class="pill">Sin pago por la web: confirmás por WhatsApp</span>
+      <div class="cta"><a class="btn solid" href="#catalogo">Ver catálogo →</a><a class="btn" href="#/como-comprar">Cómo comprar</a></div>
+    </div>
+  </div>
+  <div class="wrap" id="catalogo">
+    <h1>Catálogo <span class="pill" id="total"></span></h1>
+    <input id="q" class="search" type="search" placeholder="Buscar producto">
+    <div class="layout">
+      <aside><h4>Categoría</h4><div id="cats" class="cats"></div></aside>
+      <div id="list"></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-como-comprar" hidden>
+  <div class="wrap">
+    <p class="crumb"><a href="#/catalogo">Inicio</a> / Cómo comprar</p>
+    <h1>Cómo comprar</h1>
+    <p class="lead">Armás el pedido en la tienda y lo terminamos por WhatsApp. No se paga nada en la web.</p>
+    <div class="steps">
+      <div><i>1</i><h3>Elegí tus productos</h3><p>Elegí el producto y agregalo a tu pedido.</p></div>
+      <div><i>2</i><h3>Revisá tu pedido</h3><p>En “Tu pedido” ves los productos que elegiste y el total.</p></div>
+      <div><i>3</i><h3>Enviálo por WhatsApp</h3><p>Tocás “Enviar pedido por WhatsApp” y se arma el mensaje con todo el detalle.</p></div>
+      <div><i>4</i><h3>Confirmamos y coordinamos</h3><p>Verificamos el stock, te confirmamos el pedido y coordinamos el pago y la entrega.</p></div>
+    </div>
+    <div class="ready"><div><h2>¿Listo para armar tu pedido?</h2><p>Elegí tus productos y enviános el pedido por WhatsApp.</p></div>
+      <div class="cta"><a class="btn solid" href="#/catalogo">Ver catálogo →</a><a class="btn" data-wa href="#" target="_blank" rel="noopener">Consultar</a></div></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div><img src="img/logo.jpg" alt="" class="flogo"><h3>Pirotecnia RN</h3><p>Pirotecnia</p></div>
+    <div><h4>Tienda</h4><a href="#/catalogo">Catálogo</a><a href="#/como-comprar">Cómo comprar</a></div>
+    <div><h4>Contacto</h4><a data-wa href="#" target="_blank" rel="noopener">WhatsApp · Escribinos</a></div>
+  </div>
+  <div class="wrap legal"><span>© 2026 Pirotecnia RN. Todos los derechos reservados.</span><span>Los pedidos se confirman por WhatsApp. No se realizan cobros en este sitio.</span></div>
+</footer>
+
+<div class="shade" id="shade" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="dh"><h2>Tu pedido</h2><button class="icon" id="closeCart" aria-label="Cerrar">✕</button></div>
+  <div id="items" class="items"></div>
+  <div class="df">
+    <p class="note" id="bulkNote"></p>
+    <div class="total"><span>Total</span><b id="sum">$0</b></div>
+    <button class="btn solid full" id="send">Enviar pedido por WhatsApp</button>
+    <button class="link" id="clear">Vaciar pedido</button>
+  </div>
+</aside>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div class="shade" id="pwShade" hidden><form class="pwbox" id="pwForm"><h2>Acceso</h2><input type="password" id="pwIn" placeholder="Contraseña" autocomplete="current-password" required><p class="note" id="pwMsg"></p><button class="btn solid full">Entrar</button></form></div>
+
+<div class="shade" id="lbShade" hidden><img id="lb" alt=""></div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="config.js"></script>
-<script>
-if (sessionStorage.getItem("rn-admin") !== "1") location.replace("index.html");
-const $ = s => document.querySelector(s), say = t => $("#msg").textContent = t;
-if (!FIREBASE_CONFIG.apiKey) { document.body.innerHTML = "<p style='padding:30px;color:#fff'>Completá la configuración de Firebase en config.js (ver README).</p>"; throw 0; }
-firebase.initializeApp(FIREBASE_CONFIG);
-const col = firebase.firestore().collection("products"), FV = firebase.firestore.FieldValue;
-let items = [], editing = null, image = "";
-$("#cat").innerHTML = CATEGORIES.map(c => `<option>${c}</option>`).join("");
-
-// Oferta: muestra u oculta "Precio de antes" y cambia el rótulo del precio.
-function syncSale() {
-  const on = $("#sale").checked;
-  $("#oldWrap").hidden = !on; $("#old").required = on;
-  $("#priceLbl").textContent = on ? "Precio de ahora" : "Precio";
-}
-$("#sale").onchange = syncSale;
-
-$("#out").onclick = () => { sessionStorage.removeItem("rn-admin"); location.href = "index.html"; };
-col.orderBy("name").onSnapshot(s => { items = s.docs.map(d => ({ id: d.id, ...d.data() })); draw(); });
-
-// Reduce la foto a ~480px para que cargue rápido y entre gratis en Firestore (sin Storage).
-$("#img").onchange = e => {
-  const f = e.target.files[0]; if (!f) return;
-  const im = new Image(); im.onload = () => {
-    const k = Math.min(1, 480 / Math.max(im.width, im.height)), c = document.createElement("canvas");
-    c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-    image = c.toDataURL("image/jpeg", .65); say("Foto lista.");
-  }; im.src = URL.createObjectURL(f);
-};
-
-$("#pf").onsubmit = async e => {
-  e.preventDefault();
-  const d = { name: $("#name").value.trim(), price: +$("#price").value, stock: +$("#stock").value, category: $("#cat").value, active: $("#act").value === "1" };
-  const sale = $("#sale").checked;
-  if (sale && !(+$("#old").value > d.price)) return say("El precio de antes tiene que ser mayor al precio de ahora.");
-  const none = editing ? FV.delete() : null; // al editar se borra el campo; al crear queda vacío
-  d.bulkPrice = $("#bulk").value ? +$("#bulk").value : none;
-  d.oldPrice = sale ? +$("#old").value : none;
-  if (image) d.image = image;
-  try { editing ? await col.doc(editing).update(d) : await col.add(d); say("Producto guardado."); reset(); }
-  catch (err) { say("No se pudo guardar: " + err.message); }
-};
-function reset() { editing = null; image = ""; $("#pf").reset(); syncSale(); $("#cancel").hidden = true; }
-$("#cancel").onclick = reset;
-
-function draw() {
-  $("#rows").innerHTML = items.map(p => `<div class="row"><img src="${p.image || ""}" alt=""><div><b>${p.name}</b><br><small>${p.category} · $${p.price}${p.oldPrice ? ` (antes $${p.oldPrice})` : ""} · stock ${p.stock}${p.active === false ? " · oculto" : ""}</small></div>
-    <button class="btn" data-e="${p.id}">Editar</button><button class="btn" data-d="${p.id}">Borrar</button></div>`).join("") || "<p class='empty'>Todavía no cargaste productos.</p>";
-}
-$("#rows").onclick = async e => {
-  const p = items.find(x => x.id === (e.target.dataset.e || e.target.dataset.d)); if (!p) return;
-  if (e.target.dataset.d) { if (confirm(`¿Borrar "${p.name}"?`)) col.doc(p.id).delete(); return; }
-  editing = p.id; image = "";
-  $("#name").value = p.name; $("#price").value = p.price; $("#bulk").value = p.bulkPrice || ""; $("#stock").value = p.stock;
-  $("#sale").checked = !!p.oldPrice; $("#old").value = p.oldPrice || ""; syncSale();
-  $("#cat").value = p.category; $("#act").value = p.active === false ? "0" : "1"; $("#cancel").hidden = false; scrollTo(0, 0);
-  say("Editando: " + p.name + " (si no elegís foto nueva, se mantiene la actual).");
-};
-</script>
+<script src="lock.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
