@@ -21,11 +21,14 @@ let cart = JSON.parse(localStorage.getItem("rn-cart") || "{}");
 const picks = {}; // cantidad elegida en cada tarjeta
 
 const cfg = window.FIREBASE_CONFIG;
+$("#list").innerHTML = `<p class="empty">Cargando productos…</p>`;
 if (cfg && cfg.apiKey && cfg.projectId) {
   firebase.initializeApp(cfg);
-  firebase.firestore().collection("products").onSnapshot(
+  const db = firebase.firestore();
+  db.enablePersistence({ synchronizeTabs: true }).catch(() => {}); // guarda los datos en el dispositivo: las visitas siguientes cargan al instante
+  db.collection("products").onSnapshot(
     snap => { products = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.active !== false); renderAll(); },
-    () => { products = DEMO; renderAll(); }
+    err => { console.error(err); $("#list").innerHTML = `<p class="empty">No pudimos cargar los productos. Recargá la página en unos minutos.</p>`; }
   );
 } else { products = DEMO; renderAll(); }
 
