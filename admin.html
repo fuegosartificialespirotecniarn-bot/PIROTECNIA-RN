@@ -65,13 +65,13 @@ $("#sale").onchange = syncSale;
 $("#out").onclick = () => { sessionStorage.removeItem("rn-admin"); location.href = "index.html"; };
 col.orderBy("name").onSnapshot(s => { items = s.docs.map(d => ({ id: d.id, ...d.data() })); draw(); });
 
-// Reduce la foto a ~700px para que entre gratis en Firestore (sin Storage).
+// Reduce la foto a ~480px para que cargue rápido y entre gratis en Firestore (sin Storage).
 $("#img").onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   const im = new Image(); im.onload = () => {
-    const k = Math.min(1, 700 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+    const k = Math.min(1, 480 / Math.max(im.width, im.height)), c = document.createElement("canvas");
     c.width = im.width * k; c.height = im.height * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-    image = c.toDataURL("image/jpeg", .75); say("Foto lista.");
+    image = c.toDataURL("image/jpeg", .65); say("Foto lista.");
   }; im.src = URL.createObjectURL(f);
 };
 
